@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B1446" />
+  <title>ارسم وخمّن ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Animated Magical Space Background -->
+  <div class="space-bg" aria-hidden="true">
+    <div class="nebula nebula-1"></div>
+    <div class="nebula nebula-2"></div>
+    <div class="nebula nebula-3"></div>
+    <div class="stars-layer" id="starsLayer"></div>
+    <div class="planet planet-saturn">
+      <div class="planet-ring"></div>
+    </div>
+    <div class="planet planet-mint"></div>
+    <div class="planet planet-pink"></div>
+    <div class="shooting-star"></div>
+  </div>
+
+  <!-- Confetti Overlay -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Score Layer -->
+  <div id="floatingScores" class="floating-scores" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="toast-container" role="status" aria-live="polite"></div>
+
+  <!-- Global Floating Header Bar -->
+  <header class="top-bar">
+    <div class="brand-mini" id="topBrand">
+      <span class="brand-sparkle" aria-hidden="true">✨</span>
+      <span>ارسم وخمّن</span>
+    </div>
+    <div class="top-actions">
+      <button id="btnQuickSound" class="icon-btn" type="button" aria-label="تبديل المؤثرات الصوتية" title="المؤثرات الصوتية">
+        🔊
+      </button>
+      <button id="btnOpenSettings" class="icon-btn" type="button" aria-label="الإعدادات" title="الإعدادات">
+        ⚙️
+      </button>
+    </div>
+  </header>
+
+  <!-- Main App Shell -->
+  <main class="app-shell">
+
+    <!-- ==================== 1. HOME SCREEN ==================== -->
+    <section id="screen-home" class="screen active" aria-label="الشاشة الرئيسية">
+      <div class="home-card glass-card">
+        <div class="logo-wrap">
+          <div class="logo-emblem" aria-hidden="true">
+            <svg viewBox="0 0 80 80" width="76" height="76">
+              <defs>
+                <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#7B5CFF" />
+                  <stop offset="50%" stop-color="#FF7AC6" />
+                  <stop offset="100%" stop-color="#FFD166" />
+                </linearGradient>
+              </defs>
+              <circle cx="40" cy="40" r="34" fill="url(#logoGrad)" opacity="0.22" />
+              <path d="M40 12 L46 28 L63 30 L50 41 L54 58 L40 49 L26 58 L30 41 L17 30 L34 28 Z" fill="url(#logoGrad)" stroke="#FFF" stroke-width="2" stroke-linejoin="round" />
+              <circle cx="34" cy="36" r="2.6" fill="#1B1446" />
+              <circle cx="46" cy="36" r="2.6" fill="#1B1446" />
+              <path d="M35 43 Q40 48 45 43" fill="none" stroke="#1B1446" stroke-width="2.4" stroke-linecap="round" />
+              <circle cx="29" cy="40" r="2.5" fill="#FF7AC6" opacity="0.8" />
+              <circle cx="51" cy="40" r="2.5" fill="#FF7AC6" opacity="0.8" />
+            </svg>
+          </div>
+          <h1 class="game-title">ارسم وخمّن</h1>
+          <p class="game-subtitle">مغامرة رسم وتخمين سحرية بين ٣ أصدقاء في الفضاء ✨</p>
+        </div>
+
+        <div class="form-group">
+          <label for="nicknameInput" class="field-label">اسمك في الفضاء (٢ إلى ١٢ حرفاً)</label>
+          <input
+            id="nicknameInput"
+            type="text"
+            class="glass-input"
+            maxlength="12"
+            autocomplete="off"
+            placeholder="اكتب اسمك هنا..."
+          />
+        </div>
+
+        <div class="form-group">
+          <span class="field-label">اختر مخلوقك الفضائي</span>
+          <div id="avatarPicker" class="avatar-grid" role="radiogroup" aria-label="اختيار الشخصية"></div>
+        </div>
+
+        <div class="home-actions">
+          <button id="btnCreateRoom" class="btn btn-primary btn-lg" type="button">
+            <span>🚀 إنشاء غرفة جديدة</span>
+          </button>
+
+          <div class="join-row">
+            <input
+              id="roomCodeInput"
+              type="text"
+              class="glass-input code-input"
+              maxlength="5"
+              autocomplete="off"
+              placeholder="رمز الغرفة"
+              aria-label="رمز الغرفة"
+            />
+            <button id="btnJoinRoom" class="btn btn-mint" type="button">
+              انضمام 🛸
+            </button>
+          </div>
+
+          <button id="btnHowToPlay" class="btn btn-ghost" type="button">
+            ✨ كيف نلعب؟
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. LOBBY SCREEN ==================== -->
+    <section id="screen-lobby" class="screen" aria-label="ردهة الغرفة">
+      <div class="lobby-layout">
+        <div class="glass-card lobby-header-card">
+          <div class="room-code-block">
+            <span class="label-sm">رمز الغرفة</span>
+            <div class="room-code-value" id="lobbyRoomCode">----</div>
+          </div>
+          <button id="btnCopyInvite" class="btn btn-gold" type="button" title="نسخ رابط الدعوة">
+            🔗 نسخ رابط الدعوة
+          </button>
+        </div>
+
+        <div class="lobby-grid">
+          <!-- Players List -->
+          <div class="glass-card lobby-players-card">
+            <div class="card-head">
+              <h2>اللاعبون (<span id="lobbyPlayerCount">0</span> / ٣)</h2>
+              <span class="pill-badge">٣ لاعبين بالضبط</span>
+            </div>
+            <div id="lobbyPlayerList" class="player-slots"></div>
+            <div class="lobby-cta-row">
+              <button id="btnReadyToggle" class="btn btn-mint btn-lg" type="button">
+                ✅ أنا مستعد!
+              </button>
+              <button id="btnStartGame" class="btn btn-primary btn-lg hidden" type="button" disabled>
+                🌟 ابدأ اللعبة
+              </button>
+            </div>
+            <p id="lobbyHintText" class="helper-note">بانتظار انضمام جميع الأصدقاء واستعدادهم...</p>
+          </div>
+
+          <!-- Host Settings -->
+          <div class="glass-card lobby-settings-card">
+            <div class="card-head">
+              <h2>إعدادات المغامرة</h2>
+              <span id="hostBadgeNote" class="pill-badge soft">المضيف يتحكم</span>
+            </div>
+
+            <div class="setting-block">
+              <span class="field-label">عدد الجولات</span>
+              <div class="chip-group" id="settingRounds" role="group" aria-label="عدد الجولات">
+                <button type="button" class="chip-btn" data-rounds="2">٢ جولات</button>
+                <button type="button" class="chip-btn active" data-rounds="3">٣ جولات</button>
+                <button type="button" class="chip-btn" data-rounds="5">٥ جولات</button>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <span class="field-label">وقت الرسم</span>
+              <div class="chip-group" id="settingDrawTime" role="group" aria-label="وقت الرسم">
+                <button type="button" class="chip-btn" data-time="45">٤٥ ثانية</button>
+                <button type="button" class="chip-btn active" data-time="60">٦٠ ثانية</button>
+                <button type="button" class="chip-btn" data-time="90">٩٠ ثانية</button>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <span class="field-label">فئة الكلمات</span>
+              <div class="chip-group wrap" id="settingCategory" role="group" aria-label="فئة الكلمات">
+                <button type="button" class="chip-btn active" data-category="الكل">🌟 الكل</button>
+                <button type="button" class="chip-btn" data-category="حيوانات">🐾 حيوانات</button>
+                <button type="button" class="chip-btn" data-category="أكلات">🍕 أكلات</button>
+                <button type="button" class="chip-btn" data-category="أشياء">🎈 أشياء</button>
+                <button type="button" class="chip-btn" data-category="أماكن">🏰 أماكن</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. CHOOSE WORD SCREEN ==================== -->
+    <section id="screen-choosing" class="screen" aria-label="اختيار الكلمة">
+      <div class="glass-card choosing-card">
+        <div class="choosing-top">
+          <span id="chooseRoundBadge" class="pill-badge">الجولة ١ من ٣</span>
+          <div class="timer-pill" id="chooseTimerPill">
+            <span>⏱️</span>
+            <span id="chooseTimerNum">١٥</span>
+            <span>ث</span>
+          </div>
+        </div>
+
+        <!-- Drawer View -->
+        <div id="drawerChooseView" class="hidden">
+          <h2 class="choosing-title">🎨 حان دورك! اختر كلمة لترسمها</h2>
+          <p class="choosing-sub">إذا انتهى الوقت سيتم اختيار كلمة تلقائياً</p>
+          <div id="wordCardsContainer" class="word-cards"></div>
+        </div>
+
+        <!-- Waiting View (for Guessers) -->
+        <div id="guesserWaitView" class="hidden">
+          <div class="waiting-orbit" aria-hidden="true">
+            <div class="orbit-center" id="waitingDrawerAvatar"></div>
+            <div class="orbit-star s1">✦</div>
+            <div class="orbit-star s2">★</div>
+            <div class="orbit-star s3">✧</div>
+          </div>
+          <h2 class="choosing-title">
+            <span id="waitingDrawerName">الرسام</span> يختار الكلمة السحرية...
+          </h2>
+          <p class="choosing-sub">استعد للتخمين بسرعة لتحصل على أعلى النقاط! ✨</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. DRAWING SCREEN ==================== -->
+    <section id="screen-drawing" class="screen" aria-label="ساحة الرسم والتخمين">
+      <div class="drawing-shell">
+        <!-- Top Game HUD -->
+        <div class="hud-bar glass-card">
+          <div class="hud-right">
+            <span id="hudRoundCounter" class="pill-badge">الجولة ١ من ٣</span>
+            <div class="hud-drawer-chip">
+              <span id="hudDrawerAvatar" class="mini-avatar"></span>
+              <span>الرسام: <strong id="hudDrawerName">—</strong></span>
+            </div>
+          </div>
+
+          <div class="hud-center">
+            <div id="wordHintBox" class="word-hint-box" aria-live="polite">
+              <span id="wordHintCategory" class="hint-cat"></span>
+              <div id="wordHintDisplay" class="hint-letters">_ _ _</div>
+              <span id="wordLetterCount" class="hint-count"></span>
+            </div>
+          </div>
+
+          <div class="hud-left">
+            <div class="timer-ring-wrap" id="drawTimerRingWrap" aria-label="الوقت المتبقي">
+              <svg class="timer-ring-svg" viewBox="0 0 56 56">
+                <circle class="timer-ring-bg" cx="28" cy="28" r="24" />
+                <circle class="timer-ring-progress" id="timerRingCircle" cx="28" cy="28" r="24" />
+              </svg>
+              <span id="drawTimerNum" class="timer-ring-text">60</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Workspace Grid: Scoreboard + Canvas + Chat -->
+        <div class="play-grid">
+          <!-- Scoreboard -->
+          <aside class="scoreboard-panel glass-card" aria-label="لوحة النقاط">
+            <div id="scoreboardList" class="scoreboard-list"></div>
+          </aside>
+
+          <!-- Canvas & Drawer Toolbar -->
+          <div class="canvas-column">
+            <div class="canvas-frame glass-card" id="canvasFrame">
+              <canvas id="drawCanvas" aria-label="لوحة الرسم"></canvas>
+              <div id="drawerNoticeOverlay" class="canvas-badge hidden">أنت ترسم الآن 🎨</div>
+            </div>
+
+            <!-- Toolbar (Visible only to Drawer) -->
+            <div id="drawingToolbar" class="toolbar glass-card hidden" aria-label="أدوات الرسم">
+              <div class="toolbar-row tools-and-sizes">
+                <div class="tool-group" role="group" aria-label="الأدوات">
+                  <button type="button" class="tool-btn active" data-tool="brush" title="فرشاة" aria-label="فرشاة">🖌️</button>
+                  <button type="button" class="tool-btn" data-tool="fill" title="تعبئة اللون" aria-label="تعبئة اللون">🪣</button>
+                  <button type="button" class="tool-btn" data-tool="eraser" title="ممحاة" aria-label="ممحاة">🧽</button>
+                  <button type="button" class="tool-btn" id="btnUndo" title="تراجع" aria-label="تراجع">↩️</button>
+                  <button type="button" class="tool-btn danger" id="btnClear" title="مسح اللوحة" aria-label="مسح اللوحة">🗑️</button>
+                </div>
+
+                <div class="size-group" role="group" aria-label="حجم الفرشاة">
+                  <button type="button" class="size-btn" data-size="3" title="حجم صغير" aria-label="حجم صغير"><span style="width:6px;height:6px"></span></button>
+                  <button type="button" class="size-btn active" data-size="6" title="حجم متوسط" aria-label="حجم متوسط"><span style="width:10px;height:10px"></span></button>
+                  <button type="button" class="size-btn" data-size="12" title="حجم كبير" aria-label="حجم كبير"><span style="width:15px;height:15px"></span></button>
+                  <button type="button" class="size-btn" data-size="20" title="حجم عريض" aria-label="حجم عريض"><span style="width:20px;height:20px"></span></button>
+                </div>
+              </div>
+
+              <div id="colorPalette" class="color-palette" role="group" aria-label="الألوان"></div>
+            </div>
+          </div>
+
+          <!-- Guess Chat -->
+          <aside class="chat-panel glass-card" aria-label="محادثة التخمين">
+            <div class="chat-header">
+              <span>💬 التخمينات</span>
+              <span id="chatStatusTag" class="chat-status-tag">خمّن الكلمة!</span>
+            </div>
+            <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+            <form id="guessForm" class="guess-form" autocomplete="off">
+              <input
+                id="guessInput"
+                type="text"
+                class="glass-input guess-input"
+                maxlength="60"
+                placeholder="اكتب تخمينك هنا..."
+                aria-label="اكتب تخمينك"
+              />
+              <button id="btnSendGuess" type="submit" class="btn btn-pink send-btn" aria-label="إرسال التخمين">
+                إرسال
+              </button>
+            </form>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. TURN RESULT SCREEN ==================== -->
+    <section id="screen-turn-result" class="screen" aria-label="نتيجة الدور">
+      <div class="glass-card turn-result-card">
+        <div class="result-top-bar">
+          <span id="turnResultReason" class="pill-badge">انتهى الدور!</span>
+          <span class="timer-pill">الدور التالي خلال <strong id="turnResultTimer">٦</strong> ث</span>
+        </div>
+
+        <div class="revealed-word-box">
+          <span class="label-sm">الكلمة السحرية كانت</span>
+          <h2 id="revealedWordText" class="revealed-word">—</h2>
+          <span id="revealedCategoryText" class="pill-badge soft"></span>
+        </div>
+
+        <div class="turn-result-grid">
+          <div class="preview-wrap">
+            <span class="field-label">🎨 تحفة هذا الدور</span>
+            <div class="preview-frame">
+              <canvas id="turnPreviewCanvas" aria-label="معاينة الرسم"></canvas>
+            </div>
+          </div>
+
+          <div class="turn-points-wrap">
+            <span class="field-label">⭐ النقاط المكتسبة</span>
+            <div id="turnPointsList" class="turn-points-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. FINAL RESULT SCREEN ==================== -->
+    <section id="screen-final" class="screen" aria-label="النتائج النهائية">
+      <div class="glass-card final-card">
+        <div class="final-header">
+          <div class="crown-glow" aria-hidden="true">👑</div>
+          <h2 id="finalHeadline" class="final-title">أبطال الفضاء!</h2>
+          <p id="finalSubline" class="game-subtitle">مبارك للفائز في هذه المغامرة السحرية ✨</p>
+        </div>
+
+        <div id="podiumContainer" class="podium-stage"></div>
+
+        <div id="finalStatsGrid" class="stats-grid"></div>
+
+        <div class="final-actions">
+          <button id="btnPlayAgain" class="btn btn-primary btn-lg" type="button">
+            🔄 العب مجدداً
+          </button>
+          <button id="btnBackHome" class="btn btn-ghost btn-lg" type="button">
+            🏠 العودة للرئيسية
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- How to Play Modal -->
+  <div id="modalHowToPlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="howToTitle">
+    <div class="modal-card glass-card">
+      <div class="modal-head">
+        <h3 id="howToTitle">✨ كيف نلعب ارسم وخمّن؟</h3>
+        <button type="button" class="icon-btn close-modal" data-close="modalHowToPlay" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body how-to-list">
+        <div class="how-item">
+          <span class="how-num">١</span>
+          <p><strong>٣ أصدقاء بالضبط:</strong> أنشئ غرفة وشارك رابط الدعوة أو الرمز مع صديقيك، ثم يضغط الجميع "أنا مستعد".</p>
+        </div>
+        <div class="how-item">
+          <span class="how-num">٢</span>
+          <p><strong>دور الرسام:</strong> يختار الرسام كلمة من ٣ خيارات خلال ١٥ ثانية ويرسمها على اللوحة دون كتابة أي رسائل.</p>
+        </div>
+        <div class="how-item">
+          <span class="how-num">٣</span>
+          <p><strong>دور المخمّنين:</strong> خمّن الكلمة بسرعة! أول مخمّن يحصل على ١٠٠ نقطة + مكافأة الوقت، والثاني ٧٠ نقطة + مكافأة الوقت، والرسام ٤٠ نقطة لكل تخمين صحيح.</p>
+        </div>
+        <div class="how-item">
+          <span class="how-num">٤</span>
+          <p><strong>تلميحات ذكية:</strong> يظهر حرف تلميح عند بقاء ٣٠ ثانية وآخر عند ١٥ ثانية، وإذا كنت قريباً جداً ستصلك رسالة خاصة!</p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary close-modal" data-close="modalHowToPlay">فهمت، لنلعب! 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modalSettings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card glass-card">
+      <div class="modal-head">
+        <h3 id="settingsTitle">⚙️ الإعدادات</h3>
+        <button type="button" class="icon-btn close-modal" data-close="modalSettings" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body settings-list">
+        <label class="toggle-row">
+          <span>🔊 المؤثرات الصوتية</span>
+          <input type="checkbox" id="toggleSound" checked />
+          <span class="switch-ui"></span>
+        </label>
+        <label class="toggle-row">
+          <span>🎵 موسيقى الفضاء الهادئة</span>
+          <input type="checkbox" id="toggleMusic" />
+          <span class="switch-ui"></span>
+        </label>
+        <div id="settingsLeaveWrap" class="leave-wrap hidden">
+          <button id="btnRequestLeave" type="button" class="btn btn-danger full-width">
+            🚪 مغادرة الغرفة
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leave Room Confirmation Modal -->
+  <div id="modalLeaveConfirm" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="leaveConfirmTitle">
+    <div class="modal-card glass-card compact">
+      <div class="modal-head">
+        <h3 id="leaveConfirmTitle">تأكيد مغادرة الغرفة</h3>
+        <button type="button" class="icon-btn close-modal" data-close="modalLeaveConfirm" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>هل أنت متأكد من رغبتك في مغادرة الغرفة الحالية؟</p>
+      </div>
+      <div class="modal-foot row-actions">
+        <button type="button" class="btn btn-ghost close-modal" data-close="modalLeaveConfirm">إلغاء</button>
+        <button id="btnConfirmLeave" type="button" class="btn btn-danger">نعم، غادر</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/sound.js"></script>
+  <script src="/js/canvas.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
