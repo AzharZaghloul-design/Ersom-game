@@ -1,0 +1,20 @@
+{
+  "name": "ersom-w-khammen",
+  "version": "1.0.0",
+  "description": "لعبة ارسم وخمّن الجماعية لثلاثة لاعبين بواجهة عربية كاملة وتصميم فضاء سحري",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node test/game.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.7.5"
+  }
+}
